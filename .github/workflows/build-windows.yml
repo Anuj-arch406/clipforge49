@@ -1,0 +1,41 @@
+name: Build Windows installer
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Bundle backend
+        run: |
+          set -eux
+          cd backend
+          python -m pip install --upgrade pip pyinstaller
+          python -m pip install --prefer-binary -e .
+          python -c "from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-base', local_dir='models/base')"
+          test -s models/base/model.bin
+          ls -la models/base
+          python -m PyInstaller --noconfirm --add-data "models/base;models/base" --clean --onefile --name clipforge-backend --collect-all faster_whisper --collect-all ctranslate2 --collect-all onnxruntime --collect-all av --collect-all tokenizers --collect-all uvicorn --collect-all yt_dlp --collect-all huggingface_hub --collect-all tqdm --collect-submodules clipforge --collect-data clipforge pyi_entry.py
+          ls dist
+          mkdir -p ../app/src-tauri/binaries
+          cp dist/clipforge-backend.exe ../app/src-tauri/binaries/clipforge-backend-x86_64-pc-windows-msvc.exe
+      - name: Build installer
+        run: |
+          set -eux
+          cd app
+          npm ci
+          npm run tauri build
+          ls -R src-tauri/target/release/bundle || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CLIPFORGE-Windows-Installer
+          path: app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

@@ -1,0 +1,28 @@
+/* CLIPFORGE Crimson Studio — design tokens (Architecture §11) */
+:root {
+  /* Brand palette */
+  --color-background: #101114;
+  --color-sidebar: #141519;
+  --color-card: #191B21;
+  --color-elevated: #252831;
+  /* Architecture primary #E63946 — kept for accents/borders/active states */
+  --color-primary: #E63946;
+  /*
+   * Solid fill for primary buttons with white text.
+   * #E63946 + #FFFFFF = 4.17:1 (fails AA normal text).
+   * #DA3946 + #FFFFFF = 4.51:1 (passes AA). Verified mathematically.
+   */
+  --color-primary-solid: #DA3946;
+  --color-secondary: #865DFF;
+  --color-text: #FFFFFF;
+  --color-text-secondary: #A1A1AA;
+
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "Cascadia Code", monospace;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --focus-ring: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-primary);
+}

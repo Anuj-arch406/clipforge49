@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipforge"
+version = "0.1.0"
+description = "CLIPFORGE AI — local-first video highlight engine"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.0",
+    "psutil>=6.0.0",
+    "faster-whisper>=1.0.0",
+    "yt-dlp>=2024.8.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-timeout>=2.3.0",
+    "httpx>=0.27.0",
+]
+
+[project.scripts]
+clipforge = "clipforge.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["clipforge*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+timeout = 60
+filterwarnings = ["ignore::DeprecationWarning"]
